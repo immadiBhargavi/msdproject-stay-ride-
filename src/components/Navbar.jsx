@@ -111,9 +111,15 @@ export default function Navbar(){
               ))}
               {user ? (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.main' }}>
+                  <Avatar 
+                    src={user.avatar} 
+                    sx={{ width: 32, height: 32, bgcolor: 'primary.main' }}
+                  >
                     {user.email[0].toUpperCase()}
                   </Avatar>
+                  <Typography variant="body2" sx={{ display: { xs: 'none', md: 'block' } }}>
+                    {user.name || user.email.split('@')[0]}
+                  </Typography>
                   <Button
                     onClick={handleLogout}
                     color="primary"

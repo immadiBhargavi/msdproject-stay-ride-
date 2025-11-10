@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { signInWithGoogle, signInWithFacebook } from '../lib/socialAuth'
 
 const AuthContext = createContext()
 
@@ -11,6 +12,7 @@ export function AuthProvider({ children }){
       return null
     }
   })
+  const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
   useEffect(()=>{
@@ -19,10 +21,51 @@ export function AuthProvider({ children }){
   },[user])
 
   const login = async ({ email, role = 'user', phone } = {}) => {
-    // stubbed login: accept any email; role can be 'user' or 'admin'
-    const u = { email, name: email.split('@')[0], id: Date.now(), role: role === 'admin' || email === 'admin@hotel.com' ? 'admin' : 'user', phone: phone || '' }
-    setUser(u)
-    return u
+    setLoading(true)
+    try {
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 500))
+      const u = { 
+        email, 
+        name: email.split('@')[0], 
+        id: Date.now(), 
+        role: role === 'admin' || email === 'admin@hotel.com' ? 'admin' : 'user', 
+        phone: phone || '',
+        avatar: `https://ui-avatars.com/api/?name=${email.split('@')[0]}&background=random`
+      }
+      setUser(u)
+      return u
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const loginWithGoogle = async () => {
+    setLoading(true)
+    try {
+      const googleUser = await signInWithGoogle()
+      setUser(googleUser)
+      return googleUser
+    } catch (error) {
+      console.error('Google login failed:', error)
+      throw error
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const loginWithFacebook = async () => {
+    setLoading(true)
+    try {
+      const fbUser = await signInWithFacebook()
+      setUser(fbUser)
+      return fbUser
+    } catch (error) {
+      console.error('Facebook login failed:', error)
+      throw error
+    } finally {
+      setLoading(false)
+    }
   }
 
   const logout = () => {
@@ -31,12 +74,11 @@ export function AuthProvider({ children }){
   }
 
   const register = async ({ email, role = 'user', phone } = {}) => {
-    // stubbed register: store role optionally (admin only by explicit flag/email)
     return login({ email, role, phone })
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, register }}>
+    <AuthContext.Provider value={{ user, login, logout, register, loginWithGoogle, loginWithFacebook, loading }}>
       {children}
     </AuthContext.Provider>
   )

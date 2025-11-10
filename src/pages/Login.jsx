@@ -27,7 +27,7 @@ export default function Login(){
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
-  const { login } = useAuth()
+  const { login, loginWithGoogle, loginWithFacebook, loading } = useAuth()
   const navigate = useNavigate()
   const theme = useTheme()
 
@@ -35,10 +35,30 @@ export default function Login(){
     e.preventDefault()
     try {
       setError('')
-      await login(email)
+      await login({ email })
       navigate('/')
     } catch (err) {
       setError('Failed to log in. Please check your credentials.')
+    }
+  }
+
+  const handleGoogleLogin = async () => {
+    try {
+      setError('')
+      await loginWithGoogle()
+      navigate('/')
+    } catch (err) {
+      setError('Failed to log in with Google.')
+    }
+  }
+
+  const handleFacebookLogin = async () => {
+    try {
+      setError('')
+      await loginWithFacebook()
+      navigate('/')
+    } catch (err) {
+      setError('Failed to log in with Facebook.')
     }
   }
 
@@ -115,8 +135,9 @@ export default function Login(){
             variant="contained"
             size="large"
             sx={{ mt: 3, mb: 2 }}
+            disabled={loading}
           >
-            Sign In
+            {loading ? 'Signing in...' : 'Sign In'}
           </Button>
 
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
@@ -139,7 +160,8 @@ export default function Login(){
               fullWidth
               variant="outlined"
               startIcon={<Google />}
-              onClick={() => {/* TODO: Implement Google login */}}
+              onClick={handleGoogleLogin}
+              disabled={loading}
               sx={{
                 borderColor: '#db4437',
                 color: '#db4437',
@@ -155,7 +177,8 @@ export default function Login(){
               fullWidth
               variant="outlined"
               startIcon={<Facebook />}
-              onClick={() => {/* TODO: Implement Facebook login */}}
+              onClick={handleFacebookLogin}
+              disabled={loading}
               sx={{
                 borderColor: '#4267B2',
                 color: '#4267B2',

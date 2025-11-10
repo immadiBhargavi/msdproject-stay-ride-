@@ -40,7 +40,7 @@ export default function Register(){
   })
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
-  const { register } = useAuth()
+  const { register, loginWithGoogle, loginWithFacebook, loading } = useAuth()
   const navigate = useNavigate()
 
   const handleChange = (prop) => (event) => {
@@ -63,10 +63,30 @@ export default function Register(){
     }
     try {
       setError('')
-      await register(formData.email)
+      await register({ email: formData.email, phone: formData.phone })
       navigate('/')
     } catch (err) {
       setError('Failed to create account')
+    }
+  }
+
+  const handleGoogleRegister = async () => {
+    try {
+      setError('')
+      await loginWithGoogle()
+      navigate('/')
+    } catch (err) {
+      setError('Failed to register with Google.')
+    }
+  }
+
+  const handleFacebookRegister = async () => {
+    try {
+      setError('')
+      await loginWithFacebook()
+      navigate('/')
+    } catch (err) {
+      setError('Failed to register with Facebook.')
     }
   }
 
@@ -237,8 +257,9 @@ export default function Register(){
             <Button
               variant="contained"
               onClick={activeStep === steps.length - 1 ? submit : handleNext}
+              disabled={loading}
             >
-              {activeStep === steps.length - 1 ? 'Finish' : 'Next'}
+              {loading ? 'Processing...' : (activeStep === steps.length - 1 ? 'Finish' : 'Next')}
             </Button>
           </Box>
 
@@ -263,7 +284,8 @@ export default function Register(){
                   fullWidth
                   variant="outlined"
                   startIcon={<Google />}
-                  onClick={() => {/* TODO: Implement Google registration */}}
+                  onClick={handleGoogleRegister}
+                  disabled={loading}
                   sx={{
                     borderColor: '#db4437',
                     color: '#db4437',
@@ -279,7 +301,8 @@ export default function Register(){
                   fullWidth
                   variant="outlined"
                   startIcon={<Facebook />}
-                  onClick={() => {/* TODO: Implement Facebook registration */}}
+                  onClick={handleFacebookRegister}
+                  disabled={loading}
                   sx={{
                     borderColor: '#4267B2',
                     color: '#4267B2',
